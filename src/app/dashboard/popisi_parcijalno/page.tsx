@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect } from "react";
@@ -55,7 +54,7 @@ import {
   ArrowDown,
   Search,
   Check,
-  ChevronsUpDown
+  ChevronsUpDown,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -113,7 +112,9 @@ export default function PopisiParcijalnoPage() {
   // Modal states
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const [editingPopis, setEditingPopis] = useState<PopisParcijalno | null>(null);
+  const [editingPopis, setEditingPopis] = useState<PopisParcijalno | null>(
+    null,
+  );
 
   // Form states
   const [formData, setFormData] = useState({
@@ -128,9 +129,9 @@ export default function PopisiParcijalnoPage() {
   const [openRobnaGrupa, setOpenRobnaGrupa] = useState(false);
   const [openPodgrupa, setOpenPodgrupa] = useState(false);
 
-  // Create separate open states for Edit modal to avoid conflicts if needed, 
+  // Create separate open states for Edit modal to avoid conflicts if needed,
   // currently we reuse the same form state but modal visibility separates them.
-  // However, combobox open state might need to be specific if we have multiple. 
+  // However, combobox open state might need to be specific if we have multiple.
   // Since only one modal is open at a time, we can reuse variables or use a key.
 
   // Search state
@@ -254,11 +255,14 @@ export default function PopisiParcijalnoPage() {
     }
 
     try {
-      const response = await fetch(`/api/popisi_parcijalno/${editingPopis.dok_id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
-      });
+      const response = await fetch(
+        `/api/popisi_parcijalno/${editingPopis.dok_id}`,
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(formData),
+        },
+      );
 
       if (response.ok) {
         toast.success("Record updated successfully");
@@ -343,8 +347,8 @@ export default function PopisiParcijalnoPage() {
     });
 
   // Reusable Combobox content
-  // Note: We need to handle `open` state carefully. 
-  // Since we have multiple inputs, we shouldn't share single `open` state if both are visible, 
+  // Note: We need to handle `open` state carefully.
+  // Since we have multiple inputs, we shouldn't share single `open` state if both are visible,
   // but they are in different fields.
 
   return (
@@ -363,7 +367,10 @@ export default function PopisiParcijalnoPage() {
                   className="pl-8 w-64"
                 />
               </div>
-              <Dialog open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>
+              <Dialog
+                open={isCreateModalOpen}
+                onOpenChange={setIsCreateModalOpen}
+              >
                 <DialogTrigger asChild>
                   <Button onClick={resetForm}>
                     <Plus className="w-4 h-4 mr-2" />
@@ -379,16 +386,25 @@ export default function PopisiParcijalnoPage() {
                   </DialogHeader>
                   <div className="grid gap-4 py-4">
                     <div className="grid grid-cols-4 items-center gap-4">
-                      <label htmlFor="dok_datum" className="text-right">Datum</label>
+                      <label htmlFor="dok_datum" className="text-right">
+                        Datum
+                      </label>
                       <DateInput
                         id="dok_datum"
                         value={formData.dok_datum}
-                        onChange={(e) => setFormData({ ...formData, dok_datum: e.target.value })}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            dok_datum: e.target.value,
+                          })
+                        }
                         className="col-span-3"
                       />
                     </div>
                     <div className="grid grid-cols-4 items-center gap-4">
-                      <label htmlFor="dok_obj1" className="text-right">Objekat</label>
+                      <label htmlFor="dok_obj1" className="text-right">
+                        Objekat
+                      </label>
                       <Popover open={openObjekat} onOpenChange={setOpenObjekat}>
                         <PopoverTrigger asChild>
                           <Button
@@ -398,7 +414,12 @@ export default function PopisiParcijalnoPage() {
                             className="col-span-3 justify-between"
                           >
                             {formData.dok_obj1
-                              ? prodavnice.find((store) => (store.Sifra === formData.dok_obj1 || store.ID_Prodavnica.toString() === formData.dok_obj1))?.Naziv || formData.dok_obj1
+                              ? prodavnice.find(
+                                  (store) =>
+                                    store.Sifra === formData.dok_obj1 ||
+                                    store.ID_Prodavnica.toString() ===
+                                      formData.dok_obj1,
+                                )?.Naziv || formData.dok_obj1
                               : "Izaberi objekat..."}
                             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                           </Button>
@@ -414,17 +435,27 @@ export default function PopisiParcijalnoPage() {
                                     key={store.ID_Prodavnica}
                                     value={`${store.Naziv} ${store.Sifra || store.ID_Prodavnica}`} // searchable text
                                     onSelect={(currentValue) => {
-                                      setFormData({ ...formData, dok_obj1: store.Sifra || store.ID_Prodavnica.toString() });
+                                      setFormData({
+                                        ...formData,
+                                        dok_obj1:
+                                          store.Sifra ||
+                                          store.ID_Prodavnica.toString(),
+                                      });
                                       setOpenObjekat(false);
                                     }}
                                   >
                                     <Check
                                       className={cn(
                                         "mr-2 h-4 w-4",
-                                        formData.dok_obj1 === (store.Sifra || store.ID_Prodavnica.toString()) ? "opacity-100" : "opacity-0"
+                                        formData.dok_obj1 ===
+                                          (store.Sifra ||
+                                            store.ID_Prodavnica.toString())
+                                          ? "opacity-100"
+                                          : "opacity-0",
                                       )}
                                     />
-                                    {store.Naziv} ({store.Sifra || store.ID_Prodavnica})
+                                    {store.Naziv} (
+                                    {store.Sifra || store.ID_Prodavnica})
                                   </CommandItem>
                                 ))}
                               </CommandGroup>
@@ -434,8 +465,13 @@ export default function PopisiParcijalnoPage() {
                       </Popover>
                     </div>
                     <div className="grid grid-cols-4 items-center gap-4">
-                      <label htmlFor="dok_grupa" className="text-right">Robna Grupa</label>
-                      <Popover open={openRobnaGrupa} onOpenChange={setOpenRobnaGrupa}>
+                      <label htmlFor="dok_grupa" className="text-right">
+                        Robna Grupa
+                      </label>
+                      <Popover
+                        open={openRobnaGrupa}
+                        onOpenChange={setOpenRobnaGrupa}
+                      >
                         <PopoverTrigger asChild>
                           <Button
                             variant="outline"
@@ -444,7 +480,11 @@ export default function PopisiParcijalnoPage() {
                             className="col-span-3 justify-between"
                           >
                             {selectedGroupId
-                              ? robneGrupe.find((rg) => rg.ID_Robna_Grupa.toString() === selectedGroupId)?.Naziv || selectedGroupId
+                              ? robneGrupe.find(
+                                  (rg) =>
+                                    rg.ID_Robna_Grupa.toString() ===
+                                    selectedGroupId,
+                                )?.Naziv || selectedGroupId
                               : "Izaberi grupu..."}
                             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                           </Button>
@@ -460,16 +500,26 @@ export default function PopisiParcijalnoPage() {
                                     key={rg.ID_Robna_Grupa}
                                     value={`${rg.Naziv} ${rg.ID_Robna_Grupa}`} // searchable text
                                     onSelect={(currentValue) => {
-                                      setSelectedGroupId(rg.ID_Robna_Grupa.toString());
-                                      setFormData({ ...formData, dok_opis: "" }); // Reset podgrupa
-                                      loadPodgrupe(rg.ID_Robna_Grupa.toString());
+                                      setSelectedGroupId(
+                                        rg.ID_Robna_Grupa.toString(),
+                                      );
+                                      setFormData({
+                                        ...formData,
+                                        dok_opis: "",
+                                      }); // Reset podgrupa
+                                      loadPodgrupe(
+                                        rg.ID_Robna_Grupa.toString(),
+                                      );
                                       setOpenRobnaGrupa(false);
                                     }}
                                   >
                                     <Check
                                       className={cn(
                                         "mr-2 h-4 w-4",
-                                        selectedGroupId === rg.ID_Robna_Grupa.toString() ? "opacity-100" : "opacity-0"
+                                        selectedGroupId ===
+                                          rg.ID_Robna_Grupa.toString()
+                                          ? "opacity-100"
+                                          : "opacity-0",
                                       )}
                                     />
                                     {rg.Naziv} ({rg.ID_Robna_Grupa})
@@ -482,8 +532,13 @@ export default function PopisiParcijalnoPage() {
                       </Popover>
                     </div>
                     <div className="grid grid-cols-4 items-center gap-4">
-                      <label htmlFor="dok_opis" className="text-right">Podgrupa</label>
-                      <Popover open={openPodgrupa} onOpenChange={setOpenPodgrupa}>
+                      <label htmlFor="dok_opis" className="text-right">
+                        Podgrupa
+                      </label>
+                      <Popover
+                        open={openPodgrupa}
+                        onOpenChange={setOpenPodgrupa}
+                      >
                         <PopoverTrigger asChild>
                           <Button
                             variant="outline"
@@ -493,7 +548,11 @@ export default function PopisiParcijalnoPage() {
                             className="col-span-3 justify-between"
                           >
                             {formData.dok_opis
-                              ? podgrupe.find((p) => p.ID_Podgrupa.toString() === formData.dok_opis)?.Naziv || formData.dok_opis
+                              ? podgrupe.find(
+                                  (p) =>
+                                    p.ID_Podgrupa.toString() ===
+                                    formData.dok_opis,
+                                )?.Naziv || formData.dok_opis
                               : "Izaberi podgrupu..."}
                             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                           </Button>
@@ -509,14 +568,20 @@ export default function PopisiParcijalnoPage() {
                                     key={p.ID_Podgrupa}
                                     value={`${p.Naziv} ${p.ID_Podgrupa}`} // searchable text
                                     onSelect={(currentValue) => {
-                                      setFormData({ ...formData, dok_opis: p.ID_Podgrupa.toString() });
+                                      setFormData({
+                                        ...formData,
+                                        dok_opis: p.ID_Podgrupa.toString(),
+                                      });
                                       setOpenPodgrupa(false);
                                     }}
                                   >
                                     <Check
                                       className={cn(
                                         "mr-2 h-4 w-4",
-                                        formData.dok_opis === p.ID_Podgrupa.toString() ? "opacity-100" : "opacity-0"
+                                        formData.dok_opis ===
+                                          p.ID_Podgrupa.toString()
+                                          ? "opacity-100"
+                                          : "opacity-0",
                                       )}
                                     />
                                     {p.Naziv} ({p.ID_Podgrupa})
@@ -541,56 +606,98 @@ export default function PopisiParcijalnoPage() {
               <table className="w-full border-collapse border border-border">
                 <thead>
                   <tr className="bg-muted/50">
-                    <th className="border border-border px-4 py-2 text-left cursor-pointer hover:bg-muted" onClick={() => handleSort("dok_id")}>
+                    <th
+                      className="border border-border px-4 py-2 text-left cursor-pointer hover:bg-muted"
+                      onClick={() => handleSort("dok_id")}
+                    >
                       <div className="flex items-center space-x-1">
                         <span>ID</span>
                         {getSortIcon("dok_id")}
                       </div>
                     </th>
-                    <th className="border border-border px-4 py-2 text-left cursor-pointer hover:bg-muted" onClick={() => handleSort("dok_datum")}>
+                    <th
+                      className="border border-border px-4 py-2 text-left cursor-pointer hover:bg-muted"
+                      onClick={() => handleSort("dok_datum")}
+                    >
                       <div className="flex items-center space-x-1">
                         <span>Datum</span>
                         {getSortIcon("dok_datum")}
                       </div>
                     </th>
-                    <th className="border border-border px-4 py-2 text-left">Objekat</th>
-                    <th className="border border-border px-4 py-2 text-left">Robna Grupa / Podgrupa</th>
-                    <th className="border border-border px-4 py-2 text-left cursor-pointer hover:bg-muted" onClick={() => handleSort("dok_status")}>
+                    <th className="border border-border px-4 py-2 text-left">
+                      Objekat
+                    </th>
+                    <th className="border border-border px-4 py-2 text-left">
+                      Robna Grupa / Podgrupa
+                    </th>
+                    <th
+                      className="border border-border px-4 py-2 text-left cursor-pointer hover:bg-muted"
+                      onClick={() => handleSort("dok_status")}
+                    >
                       <div className="flex items-center space-x-1">
                         <span>Status</span>
                         {getSortIcon("dok_status")}
                       </div>
                     </th>
-                    <th className="border border-border px-4 py-2 text-left">Akcije</th>
+                    <th className="border border-border px-4 py-2 text-left">
+                      Akcije
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
                   {loading ? (
                     <tr>
-                      <td colSpan={6} className="border border-border px-4 py-8 text-center">
+                      <td
+                        colSpan={6}
+                        className="border border-border px-4 py-8 text-center"
+                      >
                         Učitavanje...
                       </td>
                     </tr>
                   ) : sortedAndFilteredData.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="border border-border px-4 py-8 text-center">
+                      <td
+                        colSpan={6}
+                        className="border border-border px-4 py-8 text-center"
+                      >
                         Nema podataka
                       </td>
                     </tr>
                   ) : (
                     sortedAndFilteredData.map((item) => (
                       <tr key={item.dok_id} className="hover:bg-muted">
-                        <td className="border border-border px-4 py-2">{item.dok_broj}</td>
+                        <td className="border border-border px-4 py-2">
+                          {item.dok_broj}
+                        </td>
                         <td className="border border-border px-4 py-2">
                           {new Date(item.dok_datum).toLocaleDateString("sr-RS")}
                         </td>
-                        <td className="border border-border px-4 py-2">{item.dok_obj1} {prodavnice.find(p => "" + p.ID_Prodavnica === item.dok_obj1)?.Naziv}</td>
                         <td className="border border-border px-4 py-2">
-                          {item.RobnaGrupaNaziv} / {item.PodgrupaNaziv} <span className="text-muted-foreground text-sm">({item.dok_opis})</span>
+                          {item.dok_obj1}{" "}
+                          {
+                            prodavnice.find(
+                              (p) => "" + p.ID_Prodavnica === item.dok_obj1,
+                            )?.Naziv
+                          }
                         </td>
                         <td className="border border-border px-4 py-2">
-                          {item.dok_status === 1 && <Badge variant="secondary">U toku</Badge>}
-                          {item.dok_status === 2 && <Badge variant="default" className="bg-green-600 hover:bg-green-700">Završeno</Badge>}
+                          {item.RobnaGrupaNaziv} / {item.PodgrupaNaziv}{" "}
+                          <span className="text-muted-foreground text-sm">
+                            ({item.dok_opis})
+                          </span>
+                        </td>
+                        <td className="border border-border px-4 py-2">
+                          {item.dok_status === 1 && (
+                            <Badge variant="secondary">U toku</Badge>
+                          )}
+                          {item.dok_status === 2 && (
+                            <Badge
+                              variant="default"
+                              className="bg-green-600 hover:bg-green-700"
+                            >
+                              Završeno
+                            </Badge>
+                          )}
                         </td>
                         <td className="border border-border px-4 py-2">
                           <div className="flex space-x-1">
@@ -604,20 +711,30 @@ export default function PopisiParcijalnoPage() {
                             </Button>
                             <AlertDialog>
                               <AlertDialogTrigger asChild>
-                                <Button variant="outline" size="sm" disabled={item.dok_status === 2}>
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  disabled={item.dok_status === 2}
+                                >
                                   <Trash2 className="w-4 h-4" />
                                 </Button>
                               </AlertDialogTrigger>
                               <AlertDialogContent>
                                 <AlertDialogHeader>
-                                  <AlertDialogTitle>Da li ste sigurni?</AlertDialogTitle>
+                                  <AlertDialogTitle>
+                                    Da li ste sigurni?
+                                  </AlertDialogTitle>
                                   <AlertDialogDescription>
                                     Ova akcija je nepovratna.
                                   </AlertDialogDescription>
                                 </AlertDialogHeader>
                                 <AlertDialogFooter>
-                                  <AlertDialogCancel>Odustani</AlertDialogCancel>
-                                  <AlertDialogAction onClick={() => handleDelete(item.dok_id)}>
+                                  <AlertDialogCancel>
+                                    Odustani
+                                  </AlertDialogCancel>
+                                  <AlertDialogAction
+                                    onClick={() => handleDelete(item.dok_id)}
+                                  >
                                     Obriši
                                   </AlertDialogAction>
                                 </AlertDialogFooter>
@@ -639,22 +756,26 @@ export default function PopisiParcijalnoPage() {
         <DialogContent className="max-w-[500px]">
           <DialogHeader>
             <DialogTitle>Izmeni Popis</DialogTitle>
-            <DialogDescription>
-              Izmeni podatke o popisu.
-            </DialogDescription>
+            <DialogDescription>Izmeni podatke o popisu.</DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-4">
             <div className="grid grid-cols-4 items-center gap-4">
-              <label htmlFor="edit_datum" className="text-right">Datum</label>
+              <label htmlFor="edit_datum" className="text-right">
+                Datum
+              </label>
               <DateInput
                 id="edit_datum"
                 value={formData.dok_datum}
-                onChange={(e) => setFormData({ ...formData, dok_datum: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, dok_datum: e.target.value })
+                }
                 className="col-span-3"
               />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
-              <label htmlFor="edit_obj1" className="text-right">Objekat</label>
+              <label htmlFor="edit_obj1" className="text-right">
+                Objekat
+              </label>
               <Popover open={openObjekat} onOpenChange={setOpenObjekat}>
                 <PopoverTrigger asChild>
                   <Button
@@ -664,7 +785,12 @@ export default function PopisiParcijalnoPage() {
                     className="col-span-3 justify-between"
                   >
                     {formData.dok_obj1
-                      ? prodavnice.find((store) => (store.Sifra === formData.dok_obj1 || store.ID_Prodavnica.toString() === formData.dok_obj1))?.Naziv || formData.dok_obj1
+                      ? prodavnice.find(
+                          (store) =>
+                            store.Sifra === formData.dok_obj1 ||
+                            store.ID_Prodavnica.toString() ===
+                              formData.dok_obj1,
+                        )?.Naziv || formData.dok_obj1
                       : "Izaberi objekat..."}
                     <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                   </Button>
@@ -680,14 +806,22 @@ export default function PopisiParcijalnoPage() {
                             key={store.ID_Prodavnica}
                             value={`${store.Naziv} ${store.Sifra || store.ID_Prodavnica}`} // searchable text
                             onSelect={(currentValue) => {
-                              setFormData({ ...formData, dok_obj1: store.Sifra || store.ID_Prodavnica.toString() });
+                              setFormData({
+                                ...formData,
+                                dok_obj1:
+                                  store.Sifra || store.ID_Prodavnica.toString(),
+                              });
                               setOpenObjekat(false);
                             }}
                           >
                             <Check
                               className={cn(
                                 "mr-2 h-4 w-4",
-                                formData.dok_obj1 === (store.Sifra || store.ID_Prodavnica.toString()) ? "opacity-100" : "opacity-0"
+                                formData.dok_obj1 ===
+                                  (store.Sifra ||
+                                    store.ID_Prodavnica.toString())
+                                  ? "opacity-100"
+                                  : "opacity-0",
                               )}
                             />
                             {store.Naziv} ({store.Sifra || store.ID_Prodavnica})
@@ -700,7 +834,9 @@ export default function PopisiParcijalnoPage() {
               </Popover>
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
-              <label htmlFor="edit_grupa" className="text-right">Robna Grupa</label>
+              <label htmlFor="edit_grupa" className="text-right">
+                Robna Grupa
+              </label>
               <Popover open={openRobnaGrupa} onOpenChange={setOpenRobnaGrupa}>
                 <PopoverTrigger asChild>
                   <Button
@@ -710,7 +846,10 @@ export default function PopisiParcijalnoPage() {
                     className="col-span-3 justify-between"
                   >
                     {selectedGroupId
-                      ? robneGrupe.find((rg) => rg.ID_Robna_Grupa.toString() === selectedGroupId)?.Naziv || selectedGroupId
+                      ? robneGrupe.find(
+                          (rg) =>
+                            rg.ID_Robna_Grupa.toString() === selectedGroupId,
+                        )?.Naziv || selectedGroupId
                       : "Izaberi grupu..."}
                     <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                   </Button>
@@ -735,7 +874,9 @@ export default function PopisiParcijalnoPage() {
                             <Check
                               className={cn(
                                 "mr-2 h-4 w-4",
-                                selectedGroupId === rg.ID_Robna_Grupa.toString() ? "opacity-100" : "opacity-0"
+                                selectedGroupId === rg.ID_Robna_Grupa.toString()
+                                  ? "opacity-100"
+                                  : "opacity-0",
                               )}
                             />
                             {rg.Naziv} ({rg.ID_Robna_Grupa})
@@ -748,7 +889,9 @@ export default function PopisiParcijalnoPage() {
               </Popover>
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
-              <label htmlFor="edit_podgrupa" className="text-right">Podgrupa</label>
+              <label htmlFor="edit_podgrupa" className="text-right">
+                Podgrupa
+              </label>
               <Popover open={openPodgrupa} onOpenChange={setOpenPodgrupa}>
                 <PopoverTrigger asChild>
                   <Button
@@ -759,7 +902,9 @@ export default function PopisiParcijalnoPage() {
                     className="col-span-3 justify-between"
                   >
                     {formData.dok_opis
-                      ? podgrupe.find((p) => p.ID_Podgrupa.toString() === formData.dok_opis)?.Naziv || formData.dok_opis
+                      ? podgrupe.find(
+                          (p) => p.ID_Podgrupa.toString() === formData.dok_opis,
+                        )?.Naziv || formData.dok_opis
                       : "Izaberi podgrupu..."}
                     <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                   </Button>
@@ -775,14 +920,19 @@ export default function PopisiParcijalnoPage() {
                             key={p.ID_Podgrupa}
                             value={`${p.Naziv} ${p.ID_Podgrupa}`} // searchable text
                             onSelect={(currentValue) => {
-                              setFormData({ ...formData, dok_opis: p.ID_Podgrupa.toString() });
+                              setFormData({
+                                ...formData,
+                                dok_opis: p.ID_Podgrupa.toString(),
+                              });
                               setOpenPodgrupa(false);
                             }}
                           >
                             <Check
                               className={cn(
                                 "mr-2 h-4 w-4",
-                                formData.dok_opis === p.ID_Podgrupa.toString() ? "opacity-100" : "opacity-0"
+                                formData.dok_opis === p.ID_Podgrupa.toString()
+                                  ? "opacity-100"
+                                  : "opacity-0",
                               )}
                             />
                             {p.Naziv} ({p.ID_Podgrupa})
@@ -795,11 +945,15 @@ export default function PopisiParcijalnoPage() {
               </Popover>
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
-              <label htmlFor="edit_status" className="text-right">Status</label>
+              <label htmlFor="edit_status" className="text-right">
+                Status
+              </label>
               <div className="col-span-3">
                 <Select
                   value={formData.dok_status}
-                  onValueChange={(val) => setFormData({ ...formData, dok_status: val })}
+                  onValueChange={(val) =>
+                    setFormData({ ...formData, dok_status: val })
+                  }
                 >
                   <SelectTrigger>
                     <SelectValue placeholder="Status" />
@@ -807,6 +961,7 @@ export default function PopisiParcijalnoPage() {
                   <SelectContent>
                     <SelectItem value="1">U toku</SelectItem>
                     <SelectItem value="2">Završeno</SelectItem>
+                    <SelectItem value="3">Uveženo</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
